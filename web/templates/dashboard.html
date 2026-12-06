@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIDSBYDANI - Remote Dashboard</title>
+<style>
+:root {
+    --bg: #0f1419;
+    --surface: #161c24;
+    --surface-alt: #1e2733;
+    --border: #263040;
+    --text: #e6edf3;
+    --muted: #8b98a9;
+    --low: #3b82f6;
+    --medium: #f59e0b;
+    --high: #f97316;
+    --critical: #ef4444;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+}
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+.card span { display: block; font-size: 12px; color: var(--muted); }
+.card strong { display: block; font-size: 26px; margin-top: 6px; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+th, td {
+    padding: 10px 12px;
+    font-size: 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+th { color: var(--muted); font-weight: 600; background: var(--surface-alt); }
+.sev { font-weight: 700; }
+.sev.LOW { color: var(--low); }
+.sev.MEDIUM { color: var(--medium); }
+.sev.HIGH { color: var(--high); }
+.sev.CRITICAL { color: var(--critical); }
+#status { font-size: 12px; color: var(--muted); margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+    <h1>NIDSBYDANI — Remote Dashboard</h1>
+    <p>Read-only live view. Updates every 5 seconds.</p>
+</header>
+<main>
+    <div class="cards" id="cards"></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th><th>Severity</th><th>Type</th><th>Risk</th>
+                <th>Origin</th><th>Source</th><th>Description</th>
+            </tr>
+        </thead>
+        <tbody id="alerts-body"></tbody>
+    </table>
+    <p id="status">Loading...</p>
+</main>
+<script>
+function formatTime(ts) {
+    return new Date(ts * 1000).toLocaleString();
+}
+
+async function refresh() {
+    try {
+        const response = await fetch("/api/summary");
+        const data = await response.json();
+
+        const severities = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+        document.getElementById("cards").innerHTML = [
+            `<div class="card"><span>Total Alerts</span><strong>${data.total}</strong></div>`,
+            ...severities.map(level =>
+                `<div class="card"><span>${level}</span><strong>${data.by_severity[level] || 0}</strong></div>`
+            ),
+        ].join("");
+
+        const rows = data.recent.map(alert => `
+            <tr>
+                <td>${formatTime(alert.timestamp)}</td>
+                <td class="sev ${alert.severity_name}">${alert.severity_name}</td>
+                <td>${alert.alert_type}</td>
+                <td>${alert.risk_score}</td>
+                <td>${alert.origin_country}</td>
+                <td>${alert.src_ip}</td>
+                <td>${alert.description}</td>
+            </tr>
+        `).join("");
+        document.getElementById("alerts-body").innerHTML =
+            rows || "<tr><td colspan=7>No alerts yet.</td></tr>";
+
+        document.getElementById("status").textContent =
+            "Last updated " + new Date().toLocaleTimeString();
+    } catch (error) {
+        document.getElementById("status").textContent = "Could not reach the NIDS database.";
+    }
+}
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

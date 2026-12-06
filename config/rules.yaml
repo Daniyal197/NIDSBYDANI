@@ -1,0 +1,20 @@
+port_scan:
+  enabled: true
+  port_threshold: 8
+  window_seconds: 7
+  cooldown: 30
+syn_flood:
+  enabled: true
+  syn_threshold: 100
+  window_seconds: 5
+  cooldown: 36
+icmp:
+  enabled: true
+  flood_threshold: 50
+  flood_window_seconds: 5
+  sweep_threshold: 10
+  sweep_window_seconds: 10
+  cooldown: 30
+arp_spoof:
+  enabled: true
+  cooldown: 60

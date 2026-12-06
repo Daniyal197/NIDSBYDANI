@@ -1,0 +1,4 @@
+ID,Time,Type,Severity,Risk Score,Source,Destination,Description
+3,2026-11-23 02:31:39,ICMP Flood,HIGH,0,192.168.56.101,192.168.56.1,50 echo requests in 5s
+2,2026-11-23 02:31:05,SYN Flood,CRITICAL,0,192.168.56.101,192.168.56.1,100 SYN packets to port 80 in 5s from 1 source(s)
+1,2026-11-23 02:29:36,Port Scan,HIGH,0,192.168.56.101,192.168.56.1,15 unique ports probed in 10s
